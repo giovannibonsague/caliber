@@ -257,13 +257,6 @@ function openPage(name) {
   const existing = space().tabs.find((t) => t.url === url);
   if (existing) show(existing.id); else newTab(url);
 }
-function pinoutDrawer() {
-  const s = space();
-  if (s.panes.length === 1) toggleSplit();
-  s.focus = 1;
-  load(focusedTab(), 'caliber://pinout');
-  refresh();
-}
 function selectSpace(i) {
   if (spaces[i]) { current = i; refresh(); }
 }
@@ -446,7 +439,6 @@ const actions = {
   'select-tab': (id) => show(id),
   'focus-pane': (i) => { if (space().panes[i] && space().focus !== i) { space().focus = i; push(); } },
   'open-page': (name) => { if (Object.hasOwn(PAGES, name)) openPage(name); },
-  pinout: pinoutDrawer,
   split: toggleSplit,
   swap: () => { const s = space(); if (s.panes.length === 2) { s.panes.reverse(); s.focus = 1 - s.focus; refresh(); } },
   focus: toggleFocusMode,
@@ -547,7 +539,7 @@ function buildMenu() {
       item('Add to favorites', 'CmdOrCtrl+D', toggleBookmark),
       item('Favorites', 'CmdOrCtrl+Shift+O', () => openPage('bookmarks')),
       item('Split view', 'CmdOrCtrl+\\', toggleSplit),
-      item('Pinout drawer', 'CmdOrCtrl+Shift+P', pinoutDrawer),
+      item('Tools', 'CmdOrCtrl+Shift+P', () => openPage('tools')),
       item('Focus mode', 'CmdOrCtrl+Shift+F', toggleFocusMode),
       item('AI panel', 'CmdOrCtrl+Shift+A', actions.ai),
       item('DevTools', 'F12', actions.devtools),
@@ -559,7 +551,6 @@ function buildMenu() {
       item('Previous tab', 'Ctrl+Shift+Tab', () => cycleTab(-1)),
       item('Refresh', 'F5', actions.reload),
       ...[1, 2, 3, 4].map((n) => item(`Workspace ${n}`, `CmdOrCtrl+Shift+${n}`, () => selectSpace(n - 1))),
-      ...[1, 2, 3, 4].map((n) => item(`Pinned ${n}`, `CmdOrCtrl+${n}`, () => win.webContents.send('pinned', n - 1))),
       { role: 'quit' },
     ] },
     { role: 'editMenu' },

@@ -9,7 +9,6 @@ contextBridge.exposeInMainWorld('caliber', {
   onState: on('state'),
   onFocusAddress: on('focus-address'),
   onFocusSearch: on('focus-search'),
-  onPinned: on('pinned'),
   onFocusFind: on('focus-find'),
   onFound: on('found'),
 });

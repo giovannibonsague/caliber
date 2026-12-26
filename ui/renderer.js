@@ -1,13 +1,14 @@
 const $ = (id) => document.getElementById(id);
 const chatLog = [];
 const cache = new Map();
-const ICONS = { 'new-tab': 'architecture', bench: 'calculate', pinout: 'memory', ports: 'lan', bookmarks: 'bookmarks', workspaces: 'workspaces', settings: 'settings' };
+const ICONS = { 'new-tab': 'architecture', bench: 'calculate', tools: 'apps', ports: 'lan', bookmarks: 'bookmarks', workspaces: 'workspaces', settings: 'settings' };
 let state, shownId;
 $('brand').append(logo('mark'));
 
 document.querySelectorAll('[data-do]').forEach((b) => (b.onclick = () => act(b.dataset.do)));
 $('workspace').onclick = () => act('open-page', 'workspaces');
 $('settings').onclick = () => act('open-page', 'settings');
+$('tools').onclick = () => act('open-page', 'tools');
 $('favorites-button').onclick = () => act('open-page', 'bookmarks');
 $('provider').onchange = (e) => { $('models-note').textContent = ''; act('provider', e.target.value); };
 $('model').onchange = (e) => {
@@ -100,9 +101,8 @@ caliber.onFocusSearch(() => {
   const view = activePage();
   if (view?.focus) view.focus(); else focusAddress();
 });
-caliber.onPinned((i) => go(PINNED[i].url));
 setInterval(() => {
-  if (state?.panes.some((p) => p.page === 'ports' || p.page === 'new-tab')) act('scan-ports');
+  if (state?.panes.some((p) => p.page === 'ports')) act('scan-ports');
 }, 5000);
 
 const activePage = () => {
