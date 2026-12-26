@@ -1,5 +1,5 @@
 const DISTRACTIONS = ['youtube.com', 'reddit.com', 'x.com', 'twitter.com', 'instagram.com', 'facebook.com', 'tiktok.com', 'twitch.tv', 'netflix.com'];
-const PAGES = { 'new-tab': 'New Tab', workspaces: 'Workspaces', tools: 'Tools', bench: 'Calculators', ports: 'Localhost & Ports', bookmarks: 'Bookmarks', settings: 'Settings' };
+const PAGES = { 'new-tab': 'New Tab', workspaces: 'Workspaces', tools: 'Tools', passwords: 'Passwords', bench: 'Calculators', ports: 'Localhost & Ports', bookmarks: 'Bookmarks', settings: 'Settings' };
 const HOME = 'caliber://new-tab';
 
 // Returns the internal page name for a caliber:// URL, otherwise null.

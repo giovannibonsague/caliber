@@ -1,6 +1,6 @@
 {
   "name": "caliber",
-  "version": "0.4.1",
+  "version": "0.5.0",
   "description": "Caliber browser",
   "main": "main.js",
   "scripts": {

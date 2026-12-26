@@ -1,4 +1,4 @@
-const { app, shell, BrowserWindow, WebContentsView, Menu, ipcMain, session, safeStorage, net, nativeTheme, clipboard } = require('electron');
+const { app, dialog, shell, BrowserWindow, WebContentsView, Menu, ipcMain, session, safeStorage, net, nativeTheme, clipboard } = require('electron');
 const tcp = require('node:net');
 const fs = require('fs');
 const path = require('path');
@@ -7,6 +7,7 @@ const { ENGINES, searchURL, urlFromArgs, toURL, isDistraction, pageOf, PAGES, HO
 const { PROVIDERS, chat, listModels } = require('./ai');
 const { contextMenu, watchDownloads } = require('./browse');
 const { askLogin } = require('./login');
+const { originOf, forOrigin, offer, upsert } = require('./passwords');
 
 const TOPBAR = 88, AI_WIDTH = 340, GAP = 8;
 const DEV_PORTS = [1313, 3000, 3001, 4000, 4200, 4321, 5000, 5173, 5174, 8000, 8080, 8081, 8765, 8888, 9000, 9090, 11311, 11434];
@@ -15,6 +16,7 @@ const BAR = 34; // height of the favorites bar
 let win, blocker, saveTimer, nextId = 1;
 const ui = { theme: 'system', ai: false, focus: false, blocking: true, blockerStatus: 'loading', blocked: 0, engine: 'google', provider: 'openai', models: {}, fetched: {} };
 let spaces = [], current = 0, apiKeys = {};
+let secrets = { logins: [], never: [] }, asking = false;
 let folders = [], pendingURL = urlFromArgs(process.argv);
 let history = [], bookmarks = [], ports = [], scanning = false;
 let download = '', showDownload = () => {};
@@ -52,6 +54,7 @@ function restore() {
   if (!spaces.length) spaces.push(makeSpace('Work'));
   if (safeStorage.isEncryptionAvailable()) {
     const read = (name) => safeStorage.decryptString(fs.readFileSync(file(name)));
+    try { secrets = JSON.parse(read('passwords.bin')); } catch { /* none saved */ }
     try { apiKeys = JSON.parse(read('ai-keys.bin')); } catch {
       try { apiKeys = { anthropic: read('ai-key.bin') }; } catch { /* no saved keys */ } // from 0.3
     }
@@ -81,6 +84,51 @@ function save() {
   fs.writeFileSync(file('folders.json'), JSON.stringify(folders));
 }
 
+function saveSecrets() {
+  fs.writeFileSync(file('passwords.bin'), safeStorage.encryptString(JSON.stringify(secrets)));
+  push();
+}
+
+// A page's sign-in, reported by web-preload.js. The site is taken from the frame, never from the message.
+async function loginSeen(e, data) {
+  const tab = allTabs().find((t) => t.view?.webContents === e.sender);
+  if (!tab || e.senderFrame !== e.sender.mainFrame || !safeStorage.isEncryptionAvailable()) return;
+  const origin = originOf(e.senderFrame.url);
+  let username = String(data?.username || '').slice(0, 200);
+  const password = String(data?.password || '').slice(0, 500);
+  if (!password) { tab.lastUser = { origin, username }; return; }
+  if (!username && tab.lastUser?.origin === origin) username = tab.lastUser.username;
+  const kind = offer(secrets, origin, username, password);
+  if (!kind || asking) return;
+  asking = true;
+  try {
+    const { response } = await dialog.showMessageBox(win, {
+      type: 'question',
+      message: `${kind === 'save' ? 'Save' : 'Update'} the password for ${new URL(origin).host}?`,
+      detail: username ? `Account: ${username}` : 'No username was found.',
+      buttons: [kind === 'save' ? 'Save' : 'Update', 'Not now', 'Never for this site'],
+      defaultId: 0, cancelId: 1, noLink: true,
+    });
+    if (response === 0) upsert(secrets, origin, username, password);
+    if (response === 2) secrets.never.push(origin);
+    if (response !== 1) saveSecrets();
+  } finally {
+    asking = false;
+  }
+}
+
+function fillMenu() {
+  const tab = focusedTab();
+  const origin = originOf(tab.url);
+  Menu.buildFromTemplate(forOrigin(secrets, origin).map((l) => ({
+    label: `Fill ${l.username || 'saved password'}`,
+    click: () => {
+      const wc = tab.view?.webContents;
+      if (wc && originOf(wc.getURL()) === origin) wc.send('fill-login', { origin, username: l.username, password: l.password });
+    },
+  }))).popup({ window: win });
+}
+
 const modelFor = (provider) => ui.models[provider] || PROVIDERS[provider].models[0];
 const barHeight = () => (bookmarks.length || folders.length ? BAR : 0);
 
@@ -98,6 +146,9 @@ function push() {
     engines: Object.entries(ENGINES).map(([id, e]) => ({ id, name: e.name })),
     windows: process.platform === 'win32',
     folders,
+    fillable: forOrigin(secrets, originOf(t.url)).length,
+    logins: secrets.logins.map(({ id, origin, username }) => ({ id, origin, username })), // never the passwords
+    never: secrets.never,
     dark: nativeTheme.shouldUseDarkColors,
     aiWidth: ui.ai ? AI_WIDTH : 0,
     current,
@@ -131,7 +182,7 @@ function destroyView(tab) {
 
 function createView(tab) {
   // plugins: true turns on Chromium's PDF viewer for datasheets.
-  const view = new WebContentsView({ webPreferences: { sandbox: true, contextIsolation: true, nodeIntegration: false, plugins: true } });
+  const view = new WebContentsView({ webPreferences: { preload: path.join(__dirname, 'web-preload.js'), sandbox: true, contextIsolation: true, nodeIntegration: false, plugins: true } });
   view.setBackgroundColor('#ffffff');
   view.setBorderRadius(10);
   tab.view = view;
@@ -452,6 +503,13 @@ const actions = {
   theme: setTheme,
   bookmark: toggleBookmark,
   'remove-bookmark': (url) => { bookmarks = bookmarks.filter((b) => b.url !== url); refresh(); },
+  'fill-menu': fillMenu,
+  'copy-password': (id) => {
+    const found = secrets.logins.find((l) => l.id === id);
+    if (found) clipboard.writeText(found.password);
+  },
+  'delete-password': (id) => { secrets.logins = secrets.logins.filter((l) => l.id !== id); saveSecrets(); },
+  'allow-saving': (origin) => { secrets.never = secrets.never.filter((o) => o !== origin); saveSecrets(); },
   'rename-bookmark': ({ url, title }) => {
     const found = bookmarks.find((b) => b.url === url);
     if (found && String(title).trim()) found.title = String(title).trim().slice(0, 200);
@@ -604,6 +662,7 @@ app.whenReady().then(() => {
   ipcMain.handle('action', (e, name, arg) => {
     if (e.sender === win.webContents && Object.hasOwn(actions, name)) actions[name](arg);
   });
+  ipcMain.on('web-login', loginSeen);
   ipcMain.handle('update-models', (e) => (e.sender === win.webContents ? updateModels() : null));
   ipcMain.handle('ask', (e, payload) => (e.sender === win.webContents ? askAI(payload) : null));
   win.loadFile(path.join(__dirname, 'ui', 'index.html'));

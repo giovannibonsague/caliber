@@ -1,7 +1,7 @@
 const $ = (id) => document.getElementById(id);
 const chatLog = [];
 const cache = new Map();
-const ICONS = { 'new-tab': 'architecture', bench: 'calculate', tools: 'apps', ports: 'lan', bookmarks: 'bookmarks', workspaces: 'workspaces', settings: 'settings' };
+const ICONS = { 'new-tab': 'architecture', bench: 'calculate', tools: 'apps', passwords: 'key', ports: 'lan', bookmarks: 'bookmarks', workspaces: 'workspaces', settings: 'settings' };
 let state, shownId;
 $('brand').append(logo('mark'));
 
@@ -139,6 +139,7 @@ caliber.onState((s) => {
   document.documentElement.style.colorScheme = s.dark ? 'dark' : 'light';
   $('ai').hidden = !s.ai;
   drawAI(s);
+  $('fill').hidden = !s.fillable;
   drawFavorites(s);
 
   $('tabs').replaceChildren(...s.tabs.map((t) => {

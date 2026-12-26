@@ -113,6 +113,7 @@ function toolsPage() {
         tile('calculate', 'Calculators', 'Number bases, RC filter, PCB trace width.', open('bench')),
         tile('lan', 'Local ports', 'Dev servers running on this computer.', open('ports')),
         tile('workspaces', 'Workspaces', 'Separate sets of tabs.', open('workspaces')),
+        tile('key', 'Passwords', 'Saved sign-ins.', open('passwords')),
         tile('bookmarks', 'Favorites', 'Saved pages and folders.', open('bookmarks')),
         tile('vertical_split', 'Split view', 'Two pages side by side.', () => act('split')),
         tile('forum', 'Ask AI', 'Questions about a page.', () => act('ai')))),
@@ -210,6 +211,30 @@ function bookmarksPage() {
   };
 }
 
+function passwordsPage() {
+  const list = h('div', { class: 'card' });
+  let drawn = '';
+  return {
+    el: page(
+      heading('Passwords', 'Encrypted on this computer. To sign in, press the key button next to the address.'),
+      list),
+    update(s) {
+      const next = JSON.stringify([s.logins, s.never]);
+      if (next === drawn) return;
+      drawn = next;
+      const rows = s.logins.map((l) => {
+        const copy = h('button', { onclick: () => { act('copy-password', l.id); copy.textContent = 'Copied'; } }, 'Copy password');
+        const del = h('button', { onclick: () => (del.textContent === 'Delete' ? (del.textContent = 'Sure?') : act('delete-password', l.id)) }, 'Delete');
+        return h('div', null, h('span', { class: 'grow truncate' }, short(l.origin)), h('span', { class: 'muted truncate' }, l.username), copy, del);
+      });
+      const blocked = s.never.map((o) => h('div', null, h('span', { class: 'grow truncate' }, short(o)), h('span', { class: 'muted' }, 'Never saved'),
+        h('button', { onclick: () => act('allow-saving', o) }, 'Ask again')));
+      list.replaceChildren(h('div', { class: 'list' }, rows.length || blocked.length ? [...rows, ...blocked]
+        : h('p', { class: 'muted' }, 'Nothing saved yet. Sign in to a site and Caliber will ask.')));
+    },
+  };
+}
+
 function workspacesPage() {
   const grid = h('div', { class: 'grid three' });
   const memory = h('span', { class: 'mono muted' });
@@ -273,4 +298,4 @@ function settingsPage() {
   };
 }
 
-window.PAGES = { 'new-tab': newTabPage, tools: toolsPage, bench: benchPage, ports: portsPage, bookmarks: bookmarksPage, workspaces: workspacesPage, settings: settingsPage };
+window.PAGES = { 'new-tab': newTabPage, passwords: passwordsPage, tools: toolsPage, bench: benchPage, ports: portsPage, bookmarks: bookmarksPage, workspaces: workspacesPage, settings: settingsPage };
