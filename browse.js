@@ -1,7 +1,7 @@
 // Everyday browser behaviour that Electron doesn't provide on its own.
 const { Menu, clipboard, shell } = require('electron');
 
-function contextMenu(wc, params, { openTab }) {
+function contextMenu(wc, params, { openTab, search }) {
   const items = [];
   const add = (...more) => items.push(...(items.length ? [{ type: 'separator' }] : []), ...more);
   const web = (url) => /^https?:/.test(url);
@@ -16,7 +16,7 @@ function contextMenu(wc, params, { openTab }) {
   if (params.isEditable) add({ role: 'cut' }, { role: 'copy' }, { role: 'paste' }, { role: 'selectAll' });
   else if (params.selectionText.trim()) add(
     { role: 'copy' },
-    { label: 'Search the web for selection', click: () => openTab(`https://duckduckgo.com/?q=${encodeURIComponent(params.selectionText.trim().slice(0, 300))}`) },
+    { label: 'Search the web for selection', click: () => openTab(search(params.selectionText.trim().slice(0, 300))) },
   );
   add(
     { label: 'Back', enabled: wc.navigationHistory.canGoBack(), click: () => wc.navigationHistory.goBack() },

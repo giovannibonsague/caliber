@@ -90,7 +90,7 @@ function newTabPage() {
       return ['split', 'focus'].includes(cmd) ? act(cmd) : act('open-page', cmd);
     }
     if (scope === 'repos') return go(`https://github.com/search?type=repositories&q=${encodeURIComponent(q)}`);
-    if (scope === 'sheets') return go(`https://duckduckgo.com/?q=${encodeURIComponent(`${q} datasheet filetype:pdf`)}`);
+    if (scope === 'sheets') return act('search', `${q} datasheet filetype:pdf`);
     if (scope === 'local') return /^:?\d{2,5}$/.test(q) ? go(q) : act('open-page', 'ports');
     if (scope === 'pinout') { pinQuery = q; return go('caliber://pinout'); }
     go(q);
@@ -208,18 +208,39 @@ function portsPage() {
 }
 
 function bookmarksPage() {
-  const list = h('div', { class: 'list' });
+  const groups = h('div', { class: 'col' });
+  const name = h('input', { placeholder: 'New folder name', 'aria-label': 'New folder name' });
+  const add = (e) => { e.preventDefault(); act('add-folder', name.value); name.value = ''; };
+  let drawn = '';
   return {
     el: page(
-      heading('Engineering Bookmarks', 'Press Ctrl+D or the star on any page to save it.'),
-      h('div', { class: 'card' }, h('h2', null, 'Saved pages'), list),
-      nyi('BOM library', 'Part lists and DigiKey/Mouser lookups aren\'t built yet.')),
+      heading('Favorites', 'Press Ctrl+D or the star on any page to save it, then file it here.'),
+      h('form', { class: 'wrap', onsubmit: add }, name, h('button', { class: 'primary' }, 'Add folder')),
+      groups),
     update(s) {
-      list.replaceChildren(...(s.bookmarks.length
-        ? s.bookmarks.map((b) => h('div', null,
-          h('a', { class: 'truncate', onclick: () => go(b.url) }, b.title, h('span', { class: 'mono muted' }, `  ${short(b.url)}`)),
-          h('button', { onclick: () => act('remove-bookmark', b.url) }, 'Remove')))
-        : [h('p', { class: 'muted' }, 'No bookmarks yet.')]));
+      const next = JSON.stringify([s.folders, s.bookmarks]);
+      if (next === drawn) return;
+      drawn = next;
+      const row = (b) => {
+        const move = h('select', { 'aria-label': 'Folder', onchange: (e) => act('move-bookmark', { url: b.url, folder: e.target.value }) },
+          h('option', { value: '' }, 'Favorites bar'), s.folders.map((f) => h('option', { value: f }, f)));
+        move.value = b.folder || '';
+        return h('div', null,
+          h('input', { class: 'grow', value: b.title, 'aria-label': 'Name', onchange: (e) => act('rename-bookmark', { url: b.url, title: e.target.value }) }),
+          move,
+          h('button', { onclick: () => go(b.url), title: b.url }, 'Open'),
+          h('button', { onclick: () => act('remove-bookmark', b.url) }, 'Remove'));
+      };
+      const group = (folder) => {
+        const items = s.bookmarks.filter((b) => (b.folder || '') === folder);
+        const del = h('button', { onclick: () => (del.textContent === 'Delete folder' ? (del.textContent = 'Sure?') : act('delete-folder', folder)) }, 'Delete folder');
+        return h('div', { class: 'card' },
+          folder
+            ? h('div', { class: 'row' }, h('input', { value: folder, 'aria-label': 'Folder name', onchange: (e) => act('rename-folder', { from: folder, to: e.target.value }) }), del)
+            : h('h2', null, 'Favorites bar'),
+          h('div', { class: 'list' }, items.length ? items.map(row) : h('p', { class: 'muted' }, folder ? 'Empty folder.' : 'Nothing saved here yet.')));
+      };
+      groups.replaceChildren(group(''), ...s.folders.map(group));
     },
   };
 }
@@ -262,15 +283,24 @@ function settingsPage() {
   const blocking = h('button', { class: 'chip', onclick: () => act('blocking') });
   const focus = h('button', { class: 'chip', onclick: () => act('focus') });
   const key = h('button', { class: 'chip', onclick: () => act('set-key', '') }, 'Remove AI key');
-  const keys = [['Search', 'Ctrl K'], ['Address bar', 'Ctrl L'], ['New / close tab', 'Ctrl T / W'], ['Split view', 'Ctrl \\'], ['Pinout drawer', 'Ctrl Shift P'], ['Workspace 1–4', 'Ctrl Shift 1–4'], ['Pinned reference', 'Ctrl 1–4'], ['Bookmark', 'Ctrl D'], ['Focus mode', 'Ctrl Shift F'], ['AI panel', 'Ctrl Shift A'], ['DevTools', 'F12'], ['Find in page', 'Ctrl F'], ['Zoom', 'Ctrl + / − / 0'], ['Next tab', 'Ctrl Tab'], ['Reload', 'F5']];
+  const engine = h('select', { 'aria-label': 'Search engine', onchange: (e) => act('engine', e.target.value) });
+  const makeDefault = h('button', { class: 'primary', onclick: () => act('default-browser') }, 'Make Caliber my default browser');
+  const defaultCard = h('div', { class: 'card' }, h('h2', null, 'Default browser'),
+    h('p', { class: 'muted' }, 'Windows opens its settings page, where you confirm the choice with “Set default”.'), h('div', { class: 'wrap' }, makeDefault));
+  const keys = [['Search', 'Ctrl K'], ['Address bar', 'Ctrl L'], ['New / close tab', 'Ctrl T / W'], ['Split view', 'Ctrl \\'], ['Pinout drawer', 'Ctrl Shift P'], ['Workspace 1–4', 'Ctrl Shift 1–4'], ['Pinned reference', 'Ctrl 1–4'], ['Add to favorites', 'Ctrl D'], ['Favorites', 'Ctrl Shift O'], ['Focus mode', 'Ctrl Shift F'], ['AI panel', 'Ctrl Shift A'], ['DevTools', 'F12'], ['Find in page', 'Ctrl F'], ['Zoom', 'Ctrl + / − / 0'], ['Next tab', 'Ctrl Tab'], ['Reload', 'F5']];
   return {
     el: page(
       heading('Settings & Keyboard Shortcuts', 'Appearance, privacy and keys.'),
+      h('div', { class: 'card' }, h('h2', null, 'Search engine'), h('div', { class: 'wrap' }, engine)),
+      defaultCard,
       h('div', { class: 'card' }, h('h2', null, 'Appearance'), h('div', { class: 'wrap' }, themes)),
       h('div', { class: 'card' }, h('h2', null, 'Privacy'), h('div', { class: 'wrap' }, blocking, focus, h('button', { class: 'chip', onclick: () => act('clear-history') }, 'Clear history'), key)),
       h('div', { class: 'card' }, h('h2', null, 'Keyboard Shortcuts'), h('div', { class: 'list' }, keys.map(([name, k]) => h('div', null, h('span', null, name), h('kbd', null, k))))),
       nyi('Hardware permissions', 'Sites are refused camera, microphone, serial and USB access.')),
     update(s) {
+      if (!engine.options.length) engine.append(...s.engines.map((e) => h('option', { value: e.id }, e.name)));
+      engine.value = s.engine;
+      defaultCard.hidden = !s.windows;
       for (const t of themes) t.classList.toggle('on', t.theme === s.theme);
       blocking.textContent = `Ad blocking: ${s.blocking ? 'on' : 'off'}`;
       focus.textContent = `Focus mode: ${s.focus ? 'on' : 'off'}`;

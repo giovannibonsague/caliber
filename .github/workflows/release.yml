@@ -27,7 +27,12 @@ jobs:
           Start-Sleep 20
           if ($app.HasExited) { throw "Caliber exited with code $($app.ExitCode)" }
           Stop-Process -Id $app.Id -Force
+          $reg = Get-ItemProperty 'HKCU:\Software\RegisteredApplications'
+          if (-not $reg.Caliber) { throw 'not registered as a browser' }
       - name: Publish the release
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "v0.3.3-${{ github.run_number }}" dist/Caliber-Setup.exe --title "Caliber 0.3.3" --notes "Windows installer, built by GitHub Actions."
+        shell: pwsh
+        run: |
+          $v = (Get-Content package.json | ConvertFrom-Json).version
+          gh release create "v$v-${{ github.run_number }}" dist/Caliber-Setup.exe --title "Caliber $v" --notes "Windows installer, built by GitHub Actions."

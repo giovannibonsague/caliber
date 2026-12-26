@@ -8,6 +8,51 @@ $('brand').append(logo('mark'));
 document.querySelectorAll('[data-do]').forEach((b) => (b.onclick = () => act(b.dataset.do)));
 $('workspace').onclick = () => act('open-page', 'workspaces');
 $('settings').onclick = () => act('open-page', 'settings');
+$('favorites-button').onclick = () => act('open-page', 'bookmarks');
+$('provider').onchange = (e) => { $('models-note').textContent = ''; act('provider', e.target.value); };
+$('model').onchange = (e) => {
+  if (e.target.value) return act('model', e.target.value);
+  $('custom-model').hidden = false;
+  $('custom-model').querySelector('input').focus();
+};
+$('custom-model').onsubmit = (e) => {
+  e.preventDefault();
+  act('model', e.target.querySelector('input').value);
+  e.target.reset();
+  e.target.hidden = true;
+};
+$('update-models').onclick = async () => {
+  $('models-note').textContent = 'Checking…';
+  const res = await caliber.updateModels();
+  $('models-note').textContent = res.error || `${res.count} models`;
+};
+
+// Only rebuilt when something changed, so an open list isn't closed underneath the person.
+let drawnAI = '', drawnBar = '';
+function drawAI(s) {
+  const next = JSON.stringify([s.provider, s.model, s.modelList]);
+  if (next === drawnAI) return;
+  drawnAI = next;
+  const option = (value, label) => h('option', { value }, label);
+  $('provider').replaceChildren(...s.providers.map((p) => option(p.id, p.name)));
+  $('provider').value = s.provider;
+  const models = s.modelList.includes(s.model) ? s.modelList : [s.model, ...s.modelList];
+  $('model').replaceChildren(...models.map((m) => option(m, m)), option('', 'Other model…'));
+  $('model').value = s.model;
+  $('custom-model').hidden = true;
+  $('key-label').textContent = `Paste your ${s.providers.find((p) => p.id === s.provider).name} API key. Its use is billed to you.`;
+}
+function drawFavorites(s) {
+  const next = JSON.stringify([s.folders, s.bookmarks]);
+  if (next === drawnBar) return;
+  drawnBar = next;
+  const show = s.folders.length > 0 || s.bookmarks.length > 0;
+  $('favorites').hidden = !show;
+  document.documentElement.style.setProperty('--bar', show ? '34px' : '0px');
+  $('favorites').replaceChildren(
+    ...s.folders.map((f) => h('button', { onclick: () => act('folder-menu', f) }, icon('folder'), h('span', { class: 'truncate' }, f))),
+    ...s.bookmarks.filter((b) => !b.folder).map((b) => h('button', { title: b.url, onclick: () => go(b.url) }, icon('star'), h('span', { class: 'truncate' }, b.title || b.url))));
+}
 $('theme').onclick = () => act('theme', state.dark ? 'light' : 'dark');
 
 // Fills in the rest of a visited address and selects it, so typing on replaces it.
@@ -93,6 +138,8 @@ caliber.onState((s) => {
   // Set directly: the media query doesn't follow nativeTheme on every platform.
   document.documentElement.style.colorScheme = s.dark ? 'dark' : 'light';
   $('ai').hidden = !s.ai;
+  drawAI(s);
+  drawFavorites(s);
 
   $('tabs').replaceChildren(...s.tabs.map((t) => {
     const page = /^caliber:\/\/(.+)$/.exec(t.url)?.[1];

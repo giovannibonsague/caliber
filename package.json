@@ -1,6 +1,6 @@
 {
   "name": "caliber",
-  "version": "0.3.3",
+  "version": "0.4.0",
   "description": "Caliber browser",
   "main": "main.js",
   "scripts": {
@@ -44,7 +44,8 @@
     "nsis": {
       "oneClick": true,
       "perMachine": false,
-      "artifactName": "Caliber-Setup.${ext}"
+      "artifactName": "Caliber-Setup.${ext}",
+      "include": "build/installer.nsh"
     },
     "electronLanguages": [
       "en-US"

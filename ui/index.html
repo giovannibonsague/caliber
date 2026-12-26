@@ -46,13 +46,19 @@
       <button class="icon" id="split" data-do="split" title="Split view (Ctrl+\)"><i>vertical_split</i></button>
       <button class="icon" id="swap" data-do="swap" title="Swap panes"><i>swap_horiz</i></button>
       <button class="icon" data-do="devtools" title="DevTools (F12)"><i>code</i></button>
+      <button class="icon" id="favorites-button" title="Favorites (Ctrl+Shift+O)"><i>bookmarks</i></button>
       <button class="icon" id="settings" title="Settings"><i>settings</i></button>
       <button class="outlined" id="ai-toggle" data-do="ai" title="AI panel (Ctrl+Shift+A)"><i>forum</i><span>Ask</span></button>
     </div>
+    <nav id="favorites" hidden aria-label="Favorites"></nav>
   </header>
   <main id="stage"></main>
   <section id="ai" hidden>
-    <form id="key-form"><p>Paste your Anthropic API key to turn on AI.</p><input id="key" type="password" placeholder="sk-ant-..."><button class="primary">Save key</button></form>
+    <select id="provider" aria-label="AI company"></select>
+    <select id="model" aria-label="Model"></select>
+    <form id="custom-model" hidden><input aria-label="Model ID" placeholder="Model ID, then Enter"></form>
+    <div class="wrap"><button class="outlined" id="update-models">Update list</button><span class="muted" id="models-note"></span></div>
+    <form id="key-form"><p id="key-label"></p><input id="key" type="password" placeholder="API key"><button class="primary">Save key</button></form>
     <div id="chat"></div>
     <label class="muted"><input type="checkbox" id="include-page" checked> Send this page's text with my question</label>
     <form id="ask-form"><textarea id="question" rows="3" placeholder="Ask about this page"></textarea><button class="primary" id="send">Send</button></form>

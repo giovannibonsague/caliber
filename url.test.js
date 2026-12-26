@@ -6,8 +6,8 @@ test('address bar input', () => {
   assert.equal(toURL('3000'), 'http://localhost:3000');
   assert.equal(toURL('localhost:5173/x'), 'http://localhost:5173/x');
   assert.equal(toURL('github.com/giovannibonsague'), 'https://github.com/giovannibonsague');
-  assert.equal(toURL('how to exit vim'), 'https://duckduckgo.com/?q=how%20to%20exit%20vim');
-  assert.equal(toURL('javascript:alert(1)'), 'https://duckduckgo.com/?q=javascript%3Aalert(1)');
+  assert.equal(toURL('how to exit vim'), 'https://www.google.com/search?q=how%20to%20exit%20vim');
+  assert.equal(toURL('javascript:alert(1)'), 'https://www.google.com/search?q=javascript%3Aalert(1)');
 });
 
 test('focus list matches subdomains only', () => {
@@ -41,4 +41,12 @@ test('address autocomplete', () => {
   assert.equal(calc.complete('Loc', seen), 'Localhost:5173');
   assert.equal(calc.complete('how to', seen), null);
   assert.equal(calc.complete('zzz', seen), null);
+});
+
+test('search engine choice and command-line addresses', () => {
+  assert.equal(toURL('a b', 'bing'), 'https://www.bing.com/search?q=a%20b');
+  assert.equal(toURL('a b', 'nonsense'), 'https://www.google.com/search?q=a%20b');
+  const { urlFromArgs } = require('./url');
+  assert.equal(urlFromArgs(['Caliber.exe', '--flag', 'https://example.com/']), 'https://example.com/');
+  assert.equal(urlFromArgs(['Caliber.exe', 'file:///c:/x', 'javascript:1']), '');
 });
