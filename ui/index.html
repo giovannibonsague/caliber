@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'">
+  <title>Caliber</title>
+  <link rel="stylesheet" href="../node_modules/@fontsource/wix-madefor-display/600.css">
+  <link rel="stylesheet" href="../node_modules/@fontsource/wix-madefor-display/700.css">
+  <link rel="stylesheet" href="../node_modules/@fontsource/instrument-sans/400.css">
+  <link rel="stylesheet" href="../node_modules/@fontsource/instrument-sans/500.css">
+  <link rel="stylesheet" href="../node_modules/@fontsource/instrument-sans/600.css">
+  <link rel="stylesheet" href="../node_modules/@fontsource/source-code-pro/500.css">
+  <link rel="stylesheet" href="../node_modules/material-symbols/outlined.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <div class="strip">
+      <span id="brand" title="Caliber"></span>
+      <div id="tabs"></div>
+      <button class="icon" data-do="new-tab" title="New tab (Ctrl+T)"><i>add</i></button>
+      <span class="grow"></span>
+      <button id="download" hidden title="Show in folder"><i>download</i><span class="truncate"></span></button>
+      <div id="find" hidden>
+        <input id="find-text" placeholder="Find in page" aria-label="Find in page" spellcheck="false">
+        <span id="find-count" class="mono muted"></span>
+        <button class="icon small" id="find-prev" title="Previous (Shift+Enter)"><i>keyboard_arrow_up</i></button>
+        <button class="icon small" id="find-next" title="Next (Enter)"><i>keyboard_arrow_down</i></button>
+        <button class="icon small" id="find-close" title="Close (Esc)"><i>close</i></button>
+      </div>
+      <button id="workspace" title="Workspaces"><i>layers</i><span></span></button>
+    </div>
+    <div class="toolbar">
+      <button class="icon" id="back" data-do="back" title="Back"><i>arrow_back</i></button>
+      <button class="icon" id="forward" data-do="forward" title="Forward"><i>arrow_forward</i></button>
+      <button class="icon" data-do="reload" title="Reload"><i>refresh</i></button>
+      <form id="address-form">
+        <i id="lock">verified_user</i>
+        <input id="address" autocomplete="off" spellcheck="false" aria-label="Address">
+        <button type="button" class="icon small" id="bookmark" data-do="bookmark" title="Bookmark (Ctrl+D)"><i>star</i></button>
+      </form>
+      <button id="blocking" data-do="blocking" title="Ad and tracker blocking"><i>shield</i><span></span></button>
+      <button class="icon" id="focus" data-do="focus" title="Focus mode (Ctrl+Shift+F)"><i>do_not_disturb_on</i></button>
+      <button class="outlined" data-do="pinout" title="Pinout drawer (Ctrl+Shift+P)"><i>tune</i><span>Pinout Reference</span></button>
+      <button class="icon" id="theme" title="Toggle theme"><i>dark_mode</i></button>
+      <button class="icon" id="split" data-do="split" title="Split view (Ctrl+\)"><i>vertical_split</i></button>
+      <button class="icon" id="swap" data-do="swap" title="Swap panes"><i>swap_horiz</i></button>
+      <button class="icon" data-do="devtools" title="DevTools (F12)"><i>code</i></button>
+      <button class="icon" id="settings" title="Settings"><i>settings</i></button>
+      <button class="outlined" id="ai-toggle" data-do="ai" title="AI panel (Ctrl+Shift+A)"><i>forum</i><span>Ask</span></button>
+    </div>
+  </header>
+  <main id="stage"></main>
+  <section id="ai" hidden>
+    <form id="key-form"><p>Paste your Anthropic API key to turn on AI.</p><input id="key" type="password" placeholder="sk-ant-..."><button class="primary">Save key</button></form>
+    <div id="chat"></div>
+    <label class="muted"><input type="checkbox" id="include-page" checked> Send this page's text with my question</label>
+    <form id="ask-form"><textarea id="question" rows="3" placeholder="Ask about this page"></textarea><button class="primary" id="send">Send</button></form>
+  </section>
+  <script src="../calc.js"></script>
+  <script src="logo.js"></script>
+  <script src="pages.js"></script>
+  <script src="renderer.js"></script>
+</body>
+</html>

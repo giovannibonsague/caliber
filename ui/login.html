@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'">
+  <title>Sign in</title>
+  <link rel="stylesheet" href="login.css">
+</head>
+<body>
+  <form>
+    <p><strong id="server"></strong> wants you to sign in.</p>
+    <input id="user" placeholder="Username" aria-label="Username" autofocus autocomplete="off">
+    <input id="password" type="password" placeholder="Password" aria-label="Password">
+    <div><button type="button" id="cancel">Cancel</button><button>Sign in</button></div>
+  </form>
+  <script src="login.js"></script>
+</body>
+</html>

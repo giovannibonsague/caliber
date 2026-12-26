@@ -1,0 +1,33 @@
+name: Build Windows installer
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - run: npm run installer
+      - name: Install it and check that it starts
+        shell: pwsh
+        run: |
+          Start-Process dist\Caliber-Setup.exe -ArgumentList '/S' -Wait
+          $exe = "$env:LOCALAPPDATA\Programs\caliber\Caliber.exe"
+          if (-not (Test-Path $exe)) { throw "not installed at $exe" }
+          $app = Start-Process $exe -PassThru
+          Start-Sleep 20
+          if ($app.HasExited) { throw "Caliber exited with code $($app.ExitCode)" }
+          Stop-Process -Id $app.Id -Force
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "v0.3.3-${{ github.run_number }}" dist/Caliber-Setup.exe --title "Caliber 0.3.3" --notes "Windows installer, built by GitHub Actions."

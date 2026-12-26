@@ -1,0 +1,53 @@
+{
+  "name": "caliber",
+  "version": "0.3.3",
+  "description": "Caliber browser",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "test": "node --test",
+    "installer": "electron-builder --win nsis --x64 --publish never"
+  },
+  "keywords": [],
+  "author": "Giovanni Bonsangue",
+  "license": "UNLICENSED",
+  "devDependencies": {
+    "electron": "^45.8.2",
+    "electron-builder": "^26.18.0"
+  },
+  "dependencies": {
+    "@fontsource/instrument-sans": "^6.0.0",
+    "@fontsource/source-code-pro": "^6.0.0",
+    "@fontsource/wix-madefor-display": "^6.0.0",
+    "@ghostery/adblocker-electron": "^2.20.3",
+    "material-symbols": "^0.51.0"
+  },
+  "private": true,
+  "build": {
+    "appId": "dev.bonsague.caliber",
+    "productName": "Caliber",
+    "files": [
+      "*.js",
+      "!*.test.js",
+      "ui/**",
+      "package.json",
+      "!**/material-symbols/material-symbols-{rounded,sharp}.woff2"
+    ],
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "win": {
+      "target": "nsis",
+      "icon": "build/icon.ico"
+    },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false,
+      "artifactName": "Caliber-Setup.${ext}"
+    },
+    "electronLanguages": [
+      "en-US"
+    ]
+  }
+}
