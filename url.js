@@ -43,4 +43,4 @@ function isDistraction(url) {
   }
 }
 
-module.exports = { ENGINES, searchURL, urlFromArgs, toURL, isDistraction, pageOf, PAGES, HOME };
+if (typeof module !== 'undefined') module.exports = { ENGINES, searchURL, urlFromArgs, toURL, isDistraction, pageOf, PAGES, HOME };

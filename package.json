@@ -29,6 +29,7 @@
     "files": [
       "*.js",
       "!*.test.js",
+      "!docs/**",
       "ui/**",
       "package.json",
       "!**/material-symbols/material-symbols-{rounded,sharp}.woff2"

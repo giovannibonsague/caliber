@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://api.openai.com https://api.anthropic.com https://generativelanguage.googleapis.com https://api.x.ai https://api.deepseek.com https://api.mistral.ai https://openrouter.ai">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Caliber">
+  <meta name="theme-color" content="#FBF9F5" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#131412" media="(prefers-color-scheme: dark)">
+  <title>Caliber</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icon-180.png">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main>
+    <section id="search">
+      <h1>caliber<span class="spark"></span></h1>
+      <form id="search-form" class="row"><input id="q" type="search" enterkeyhint="search" placeholder="Search or type an address" autocapitalize="off" autocorrect="off" aria-label="Search"><button class="primary">Go</button></form>
+      <div id="top" class="list"></div>
+    </section>
+    <section id="favorites" hidden>
+      <h2>Favorites</h2>
+      <form id="add-form" class="card">
+        <input id="add-url" placeholder="Paste a web address" autocapitalize="off" autocorrect="off" aria-label="Address">
+        <input id="add-title" placeholder="Name (optional)" aria-label="Name">
+        <select id="add-folder" aria-label="Folder"></select>
+        <button class="primary">Save favorite</button>
+      </form>
+      <form id="folder-form" class="row"><input id="folder-name" placeholder="New folder name" aria-label="New folder name"><button>Add folder</button></form>
+      <div id="groups"></div>
+    </section>
+    <section id="tools" hidden>
+      <h2>Tools</h2>
+      <div class="card"><h3>Number bases</h3><input id="radix" placeholder="255, 0xFF or 0b1010" autocapitalize="off" autocorrect="off" aria-label="Number"><p id="radix-out" class="out">—</p></div>
+      <div class="card"><h3>RC low-pass filter</h3><input id="r" type="number" inputmode="decimal" placeholder="Resistance (Ω)" aria-label="Resistance in ohms"><input id="c" type="number" inputmode="decimal" placeholder="Capacitance (nF)" aria-label="Capacitance in nanofarads"><p id="rc-out" class="out">—</p></div>
+      <div class="card"><h3>PCB trace width</h3><input id="amps" type="number" inputmode="decimal" placeholder="Current (A)" aria-label="Current"><input id="rise" type="number" inputmode="decimal" placeholder="Temperature rise (°C)" aria-label="Temperature rise"><input id="oz" type="number" inputmode="decimal" placeholder="Copper (oz)" aria-label="Copper weight"><select id="layer" aria-label="Layer"><option value="external">External layer</option><option value="internal">Internal layer</option></select><p id="trace-out" class="out">—</p></div>
+    </section>
+    <section id="ask" hidden>
+      <h2>Ask AI</h2>
+      <select id="provider" aria-label="AI company"></select>
+      <select id="model" aria-label="Model"></select>
+      <form id="key-form" class="row"><input id="key" type="password" placeholder="API key" aria-label="API key"><button>Save key</button></form>
+      <p class="muted" id="key-note"></p>
+      <div class="row"><button id="update">Update list</button><button id="forget">Remove key</button><span class="muted" id="note"></span></div>
+      <div id="chat"></div>
+      <form id="ask-form"><textarea id="question" rows="3" placeholder="Ask anything" aria-label="Question"></textarea><button class="primary" id="send">Send</button></form>
+    </section>
+    <section id="settings" hidden>
+      <h2>Settings</h2>
+      <div class="card"><h3>Search engine</h3><select id="engine" aria-label="Search engine"></select></div>
+      <div class="card"><h3>Add to your Home Screen</h3><p>In Safari, tap Share, then “Add to Home Screen”.</p></div>
+    </section>
+  </main>
+  <nav>
+    <button data-tab="search" class="on">Search</button><button data-tab="favorites">Favorites</button><button data-tab="tools">Tools</button><button data-tab="ask">Ask</button><button data-tab="settings">Settings</button>
+  </nav>
+  <script src="url.js"></script>
+  <script src="ai.js"></script>
+  <script src="calc.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

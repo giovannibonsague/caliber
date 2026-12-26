@@ -12,7 +12,7 @@ const PROVIDERS = {
 
 const headers = (provider, key) => ({
   'content-type': 'application/json',
-  ...(provider === 'anthropic' ? { 'x-api-key': key, 'anthropic-version': '2023-06-01' } : { authorization: `Bearer ${key}` }),
+  ...(provider === 'anthropic' ? { 'x-api-key': key, 'anthropic-version': '2023-06-01', ...(typeof window !== 'undefined' && { 'anthropic-dangerous-direct-browser-access': 'true' }) } : { authorization: `Bearer ${key}` }),
 });
 
 async function request(fetch, url, options) {
@@ -46,4 +46,4 @@ async function listModels(fetch, provider, key) {
     .sort();
 }
 
-module.exports = { PROVIDERS, chat, listModels };
+if (typeof module !== 'undefined') module.exports = { PROVIDERS, chat, listModels };
